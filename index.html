@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Party View for Home Assistant – demo</title>
+<meta name="description" content="Click demo of a full-screen Music Assistant party page for Home Assistant wall tablets">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0d14; }
+  party-view { display: block; width: 100vw; height: 100vh; height: 100dvh; }
+  #turn { display: none; position: fixed; inset: auto 0 12%; text-align: center; color: #e6e3de; font: 500 16px Roboto, sans-serif; pointer-events: none; }
+  @media (orientation: portrait) and (max-width: 700px) { #turn { display: block; } }
+</style>
+<body>
+<div id="turn"></div>
+<script type="module">
+// Click demo: the real card with made-up songs. Nothing is connected to Home Assistant. ?lang=de shows it in German
+import './party-view.js';
+const de = new URLSearchParams(location.search).get('lang') === 'de';
+const T = de
+  ? { rooms: ['Küche', 'Wohnzimmer'], hello: 'Demo: Song antippen, Liste wischen oder QR-Code antippen, um einen Gast zu spielen', end: 'In Home Assistant geht es hier zurück zum Dashboard', info: 'In Home Assistant öffnen sich hier die Details zum Player', turn: 'Am besten im Querformat' }
+  : { rooms: ['Kitchen', 'Living room'], hello: 'Demo: tap a song, swipe the list, or tap the QR code to play a guest', end: 'In Home Assistant this returns to your dashboard', info: 'In Home Assistant this opens the player details', turn: 'Best viewed in landscape' };
+document.documentElement.lang = de ? 'de' : 'en';
+document.querySelector('#turn').textContent = T.turn;
+const card = document.createElement('party-view');
+card.setConfig({ demo: true, language: de ? 'de' : 'en', back: location.pathname + location.search, players: [{ entity: 'media_player.kitchen', name: T.rooms[0] }, { entity: 'media_player.living_room', name: T.rooms[1] }] });
+document.body.prepend(card);
+card.hass = { states: {} };
+addEventListener('location-changed', () => card._hinweis(T.end));
+card.addEventListener('hass-more-info', () => card._hinweis(T.info));
+setTimeout(() => card._hinweis(T.hello), 900);
+</script>
+</body>
+</html>
